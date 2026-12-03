@@ -1,0 +1,9 @@
+node_modules/
+.git/
+mockups/
+firebase-export-*/
+*.bak
+*.bak*
+tmp_extracted.js
+live_site.html
+graphify-out/

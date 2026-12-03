@@ -10,8 +10,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Markasti">
     <link rel="apple-touch-icon" id="appleTouchIcon" href="https://firebasestorage.googleapis.com/v0/b/markasti-cms.firebasestorage.app/o/icons%2Ficon-192.png?alt=media">
+    <link rel="icon" type="image/png" id="faviconLink" href="https://firebasestorage.googleapis.com/v0/b/markasti-cms.firebasestorage.app/o/icons%2Ficon-192.png?alt=media">
+    <link rel="shortcut icon" type="image/png" href="https://firebasestorage.googleapis.com/v0/b/markasti-cms.firebasestorage.app/o/icons%2Ficon-192.png?alt=media">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/tailwind.css?v=17.26">
+    <link rel="stylesheet" href="/tailwind.css?v=17.34">
     <style>
         :root {
             --brand: #c9952c;
@@ -223,6 +225,16 @@
             color: #e8dcbe !important;
         }
 
+        /* Stat-card mini trend sparkline (6-month) */
+        .stat-spark { height: 22px; margin: 2px 0 6px; }
+        .stat-spark svg { width: 100%; height: 100%; display: block; }
+
+        /* Stat-card weight totals (Σ total · ⌀ avg) */
+        .stat-weight { display: flex; flex-direction: column; gap: 1px; margin: 0 0 6px; }
+        .stat-weight span { font-size: 10px; font-weight: 600; color: #8a7a55; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.35; }
+        .stat-weight span:empty { display: none; }
+        html[data-theme="dark"] .stat-weight span { color: #b3a373; }
+
         /* Stat cards — double-bezel depth, gradient face */
         .stat-card:not(.stat-card-active) {
             background: linear-gradient(158deg, #ffffff 0%, #fdfcfa 100%) !important;
@@ -258,6 +270,29 @@
         #ordersTableBody tr {
             border-bottom-color: rgba(201,149,44,0.07) !important;
         }
+
+        /* Tabular figures — stable numeric columns (order #, dates, weights, prices) */
+        #ordersTableBody, #ordersMobileListBody, #gridContainer { font-variant-numeric: tabular-nums; }
+
+        /* Press feedback — subtle tactile scale-down on tap/click */
+        .stat-card { transition: transform 0.12s cubic-bezier(0.16,1,0.3,1), box-shadow 0.2s ease; }
+        .stat-card:active { transform: scale(0.97); }
+        .btn-primary:active { transform: scale(0.97); }
+
+        /* Staggered fade-in for order rows on initial dashboard load */
+        @media (prefers-reduced-motion: no-preference) {
+            .stagger-in > tr, .stagger-in > div { animation: orderRowIn 0.4s both ease-out; }
+            .stagger-in > :nth-child(1) { animation-delay: 0s; }
+            .stagger-in > :nth-child(2) { animation-delay: 0.03s; }
+            .stagger-in > :nth-child(3) { animation-delay: 0.06s; }
+            .stagger-in > :nth-child(4) { animation-delay: 0.09s; }
+            .stagger-in > :nth-child(5) { animation-delay: 0.12s; }
+            .stagger-in > :nth-child(6) { animation-delay: 0.15s; }
+            .stagger-in > :nth-child(7) { animation-delay: 0.18s; }
+            .stagger-in > :nth-child(8) { animation-delay: 0.21s; }
+            .stagger-in > :nth-child(n+9) { animation-delay: 0.24s; }
+        }
+        @keyframes orderRowIn { from { opacity: 0; } to { opacity: 1; } }
 
         /* List container card — gold-tinted border */
         #listContainer {
@@ -588,7 +623,7 @@
                     <div class="w-2 h-2 rounded-full bg-yellow-400"></div>
                     <h1 class="text-lg font-black tracking-widest text-white uppercase">MARKASTI</h1>
                 </div>
-                <p class="text-slate-500 text-[11px] uppercase tracking-widest">Order Management v17.26</p>
+                <p class="text-slate-500 text-[11px] uppercase tracking-widest">Order Management v17.34</p>
                 <div class="mt-3 flex items-center gap-1.5 w-full">
                     <div class="text-[11px] text-emerald-400 font-semibold bg-slate-800/80 px-3 py-1.5 rounded-full truncate flex-1 text-center border border-slate-700/50" id="currentUserDisplay"></div>
                     <button onclick="openEditNameModal()" title="Edit your name" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-600 hover:text-[#c9952c] hover:bg-slate-800 transition-colors shrink-0">
@@ -721,8 +756,8 @@
                         <svg id="darkModeIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/></svg>
                     </button>
 
-                    <button id="activityBellBtn" onclick="openActivityBell()" class="opacity-0 pointer-events-none relative w-9 h-9 flex items-center justify-center rounded-xl bg-white border border-slate-200 text-base shadow-sm hover:bg-[#fdf5e0] hover:border-[#c9952c] transition" title="Activity Feed">
-                        🔔
+                    <button id="activityBellBtn" onclick="openActivityBell()" class="opacity-0 pointer-events-none relative w-9 h-9 flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-600 shadow-sm hover:bg-[#fdf5e0] hover:border-[#c9952c] hover:text-[#c9952c] transition" title="Activity Feed" aria-label="Activity Feed">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg>
                         <span id="activityBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] bg-[#c9952c] text-white text-[11px] font-black rounded-full px-1 text-center leading-[18px]"></span>
                     </button>
                     <div id="cloudStatus" class="bg-yellow-50 text-yellow-700 px-3 py-1.5 rounded-full text-[11px] font-semibold border border-yellow-200 flex items-center gap-1.5 shadow-sm">
@@ -758,10 +793,12 @@
                             </div>
                             <h3 id="countTotal" class="text-3xl font-black text-slate-800 leading-none mb-1">0</h3>
                             <p id="subtitleTotal" class="hidden text-[10px] font-semibold text-emerald-600 mb-2"></p>
+                            <div id="sparkTotal" class="stat-spark"></div>
+                            <div class="stat-weight"><span id="wGrossTotal"></span><span id="wPureTotal"></span></div>
                             <div class="flex flex-wrap gap-1 mt-auto">
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-100 px-1.5 py-0.5 rounded-full">🥇 <span id="totalGold">0</span></span>
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded-full">◈ <span id="totalSilver">0</span></span>
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-100 px-1.5 py-0.5 rounded-full">💎 <span id="totalDiamond">0</span></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-100 px-1.5 py-0.5 rounded-full"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><span id="totalGold">0</span></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded-full"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span id="totalSilver">0</span></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-100 px-1.5 py-0.5 rounded-full"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/></svg><span id="totalDiamond">0</span></span>
                             </div>
                         </div>
                     </div>
@@ -778,10 +815,12 @@
                             </div>
                             <h3 id="countPending" class="text-3xl font-black text-slate-800 leading-none mb-1">0</h3>
                             <p id="subtitlePending" class="hidden text-[10px] font-semibold text-amber-600 mb-2"></p>
+                            <div id="sparkPending" class="stat-spark"></div>
+                            <div class="stat-weight"><span id="wGrossPending"></span><span id="wPurePending"></span></div>
                             <div class="flex flex-wrap gap-1 mt-auto">
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-100 px-1.5 py-0.5 rounded-full">🥇 <span id="pendingGold">0</span></span>
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded-full">◈ <span id="pendingSilver">0</span></span>
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-100 px-1.5 py-0.5 rounded-full">💎 <span id="pendingDiamond">0</span></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-100 px-1.5 py-0.5 rounded-full"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><span id="pendingGold">0</span></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded-full"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span id="pendingSilver">0</span></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-100 px-1.5 py-0.5 rounded-full"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/></svg><span id="pendingDiamond">0</span></span>
                             </div>
                         </div>
                     </div>
@@ -798,10 +837,12 @@
                             </div>
                             <h3 id="countInProgress" class="text-3xl font-black text-slate-800 leading-none mb-1">0</h3>
                             <p id="subtitleInProgress" class="hidden text-[10px] font-semibold text-blue-600 mb-2"></p>
+                            <div id="sparkInProgress" class="stat-spark"></div>
+                            <div class="stat-weight"><span id="wGrossInProgress"></span><span id="wPureInProgress"></span></div>
                             <div class="flex flex-wrap gap-1 mt-auto">
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-100 px-1.5 py-0.5 rounded-full">🥇 <span id="inProgressGold">0</span></span>
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded-full">◈ <span id="inProgressSilver">0</span></span>
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-100 px-1.5 py-0.5 rounded-full">💎 <span id="inProgressDiamond">0</span></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-100 px-1.5 py-0.5 rounded-full"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><span id="inProgressGold">0</span></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded-full"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span id="inProgressSilver">0</span></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-100 px-1.5 py-0.5 rounded-full"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/></svg><span id="inProgressDiamond">0</span></span>
                             </div>
                         </div>
                     </div>
@@ -818,10 +859,12 @@
                             </div>
                             <h3 id="countCompleted" class="text-3xl font-black text-slate-800 leading-none mb-1">0</h3>
                             <p id="subtitleCompleted" class="hidden text-[10px] font-semibold text-emerald-600 mb-2"></p>
+                            <div id="sparkCompleted" class="stat-spark"></div>
+                            <div class="stat-weight"><span id="wGrossCompleted"></span><span id="wPureCompleted"></span></div>
                             <div class="flex flex-wrap gap-1 mt-auto">
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-100 px-1.5 py-0.5 rounded-full">🥇 <span id="completedGold">0</span></span>
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded-full">◈ <span id="completedSilver">0</span></span>
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-100 px-1.5 py-0.5 rounded-full">💎 <span id="completedDiamond">0</span></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-100 px-1.5 py-0.5 rounded-full"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><span id="completedGold">0</span></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded-full"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span id="completedSilver">0</span></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-100 px-1.5 py-0.5 rounded-full"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/></svg><span id="completedDiamond">0</span></span>
                             </div>
                         </div>
                     </div>
@@ -838,10 +881,12 @@
                             </div>
                             <h3 id="countCanceled" class="text-3xl font-black text-slate-800 leading-none mb-1">0</h3>
                             <p id="subtitleCanceled" class="hidden text-[10px] font-semibold text-rose-500 mb-2"></p>
+                            <div id="sparkCanceled" class="stat-spark"></div>
+                            <div class="stat-weight"><span id="wGrossCanceled"></span><span id="wPureCanceled"></span></div>
                             <div class="flex flex-wrap gap-1 mt-auto">
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-100 px-1.5 py-0.5 rounded-full">🥇 <span id="canceledGold">0</span></span>
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded-full">◈ <span id="canceledSilver">0</span></span>
-                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-100 px-1.5 py-0.5 rounded-full">💎 <span id="canceledDiamond">0</span></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-100 px-1.5 py-0.5 rounded-full"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><span id="canceledGold">0</span></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded-full"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span id="canceledSilver">0</span></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-100 px-1.5 py-0.5 rounded-full"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/></svg><span id="canceledDiamond">0</span></span>
                             </div>
                         </div>
                     </div>
@@ -858,6 +903,36 @@
                             </div>
                             <h3 id="countArchived" class="text-3xl font-black text-slate-800 leading-none mb-3">0</h3>
                             <p class="text-[11px] text-slate-400 mt-auto font-medium">Click to view · Restore or delete</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weight stats banner (shown when a status card is selected) -->
+                <div id="weightBanner" class="hidden mb-6 bg-white rounded-2xl border border-[rgba(201,149,44,0.2)] shadow-sm overflow-hidden">
+                    <div class="px-4 py-2.5 border-b border-[rgba(201,149,44,0.12)] flex items-center gap-2" style="background:linear-gradient(to bottom,#faf8f4,#f5f0e8)">
+                        <svg class="w-4 h-4 text-[#7a5d0e]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M5 7h14M5 7l-2 5a4 4 0 0 0 8 0L5 7Zm14 0-2 5a4 4 0 0 0 8 0l-2-5Z"/></svg>
+                        <h3 class="text-[11px] font-bold uppercase tracking-widest text-[#7a6a50]">Weight — <span id="weightBannerStatus">All Active</span></h3>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-[rgba(201,149,44,0.1)]">
+                        <div class="p-3">
+                            <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Total weight (all)</p>
+                            <p class="text-sm font-bold text-slate-700 tabular-nums" id="wbTotalAllGross">0 g</p>
+                            <p class="text-[11px] font-semibold text-[#7a5d0e] tabular-nums" id="wbTotalAllPure">0 g pure</p>
+                        </div>
+                        <div class="p-3">
+                            <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Total weight (this month)</p>
+                            <p class="text-sm font-bold text-slate-700 tabular-nums" id="wbTotalMonthGross">0 g</p>
+                            <p class="text-[11px] font-semibold text-[#7a5d0e] tabular-nums" id="wbTotalMonthPure">0 g pure</p>
+                        </div>
+                        <div class="p-3">
+                            <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Avg / order (all)</p>
+                            <p class="text-sm font-bold text-slate-700 tabular-nums" id="wbAvgAllGross">0 g</p>
+                            <p class="text-[11px] font-semibold text-[#7a5d0e] tabular-nums" id="wbAvgAllPure">0 g pure</p>
+                        </div>
+                        <div class="p-3">
+                            <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Avg / order (this month)</p>
+                            <p class="text-sm font-bold text-slate-700 tabular-nums" id="wbAvgMonthGross">0 g</p>
+                            <p class="text-[11px] font-semibold text-[#7a5d0e] tabular-nums" id="wbAvgMonthPure">0 g pure</p>
                         </div>
                     </div>
                 </div>
@@ -975,6 +1050,15 @@
                                     </div>
                                 </div>
                             </div>
+                            <!-- Quick presets (registration date) -->
+                            <div class="flex flex-wrap items-center gap-2 mt-3">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Quick:</span>
+                                <button onclick="setRegPreset('thisMonth')" class="text-[11px] font-semibold text-slate-600 border border-slate-200 rounded-lg px-2.5 py-1 hover:border-[#c9952c] hover:text-[#c9952c] transition">This month</button>
+                                <button onclick="setRegPreset('lastMonth')" class="text-[11px] font-semibold text-slate-600 border border-slate-200 rounded-lg px-2.5 py-1 hover:border-[#c9952c] hover:text-[#c9952c] transition">Last month</button>
+                                <button onclick="setRegPreset('thisYear')" class="text-[11px] font-semibold text-slate-600 border border-slate-200 rounded-lg px-2.5 py-1 hover:border-[#c9952c] hover:text-[#c9952c] transition">This year</button>
+                                <button onclick="clearDateFilters()" class="text-[11px] font-semibold text-slate-400 hover:text-rose-500 transition ml-auto">Clear</button>
+                            </div>
+
                             <!-- Results summary — hidden until a date filter is active -->
                             <div id="dateFilterSummary" class="hidden mt-4 pt-4 border-t border-slate-100">
                                 <div class="flex items-center justify-between mb-3">
@@ -2132,6 +2216,24 @@
             resetAndRender();
         }
 
+        // Quick start-date presets — drives the stat cards + summary for the range.
+        function setRegPreset(kind) {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+            let from, to;
+            if (kind === 'thisMonth')      { from = new Date(now.getFullYear(), now.getMonth(), 1);     to = new Date(now.getFullYear(), now.getMonth() + 1, 0); }
+            else if (kind === 'lastMonth') { from = new Date(now.getFullYear(), now.getMonth() - 1, 1); to = new Date(now.getFullYear(), now.getMonth(), 0); }
+            else if (kind === 'thisYear')  { from = new Date(now.getFullYear(), 0, 1);                  to = new Date(now.getFullYear(), 11, 31); }
+            else return;
+            const f = document.getElementById('filterStartFrom'), t = document.getElementById('filterStartTo');
+            if (f) f.value = ymd(from);
+            if (t) t.value = ymd(to);
+            const panel = document.getElementById('dateFilterPanel');
+            if (panel && panel.classList.contains('hidden')) toggleDateFilters();
+            applyDateFilters();
+        }
+
         function clearDateFilters() {
             ['filterRegFrom','filterRegTo','filterStartFrom','filterStartTo','filterCompleteFrom','filterCompleteTo']
                 .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
@@ -2520,6 +2622,7 @@
                         document.getElementById('mainApp').classList.add('hidden');
                         if (unsubscribeConfig) unsubscribeConfig();
                         if (unsubscribeOrders) unsubscribeOrders();
+                        stopOlderOrdersListener();
                         if (unsubscribeActivity) { unsubscribeActivity(); unsubscribeActivity = null; }
                         activitySessionItems = []; unreadActivityCount = 0;
                         // Tear down chat listeners and state
@@ -3441,6 +3544,10 @@
             const touchIcon = document.getElementById('appleTouchIcon');
             if (touchIcon) touchIcon.href = icon192;
 
+            // Browser-tab favicon — keep in sync with the custom brand logo
+            const favicon = document.getElementById('faviconLink');
+            if (favicon) favicon.href = icon192;
+
             // Android / Chrome — send dynamic manifest to the service worker cache
             const manifestData = {
                 name: 'Markasti CMS', short_name: 'Markasti',
@@ -4069,18 +4176,110 @@
             switchTab('dashboard');
         }
 
+        // Animated count-up for the six big stat numbers (respects reduced-motion).
+        function animateCount(id, target) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            target = Number(target) || 0;
+            const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const start = parseInt(String(el.innerText).replace(/[^\d-]/g, ''), 10) || 0;
+            if (reduce || start === target) { el.innerText = target; return; }
+            const dur = 600, t0 = performance.now();
+            (function step(now) {
+                const p = Math.min((now - t0) / dur, 1);
+                const e = 1 - Math.pow(1 - p, 3); // easeOutCubic
+                el.innerText = Math.round(start + (target - start) * e);
+                if (p < 1) requestAnimationFrame(step);
+            })(t0);
+        }
+
+        // Build a tiny SVG trend sparkline (gold) from an array of monthly counts.
+        function buildSparkline(values) {
+            const w = 100, h = 22, n = values.length;
+            if (!n) return '';
+            const max = Math.max(1, ...values), min = Math.min(...values);
+            const range = (max - min) || 1;
+            const pts = values.map((v, i) => {
+                const x = n === 1 ? w / 2 : (i / (n - 1)) * w;
+                const y = (h - 2) - ((v - min) / range) * (h - 6);
+                return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+            });
+            const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ',' + p[1]).join(' ');
+            const fill = line + ` L${w},${h} L0,${h} Z`;
+            const last = pts[pts.length - 1];
+            return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">`
+                + `<path d="${fill}" fill="rgba(201,149,44,0.13)"/>`
+                + `<path d="${line}" fill="none" stroke="#c9952c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`
+                + `<circle cx="${last[0]}" cy="${last[1]}" r="2.2" fill="#c9952c"/>`
+                + `</svg>`;
+        }
+
+        // Sum gross + pure weight (grams) across an order's materials.
+        function orderWeights(o) {
+            let g = 0, p = 0;
+            getMaterialsFromOrder(o).forEach(m => {
+                g += parseFloat(m.grossWeight) || 0;
+                p += parseFloat(m.pureWeight) || 0;
+            });
+            return { g, p };
+        }
+        function formatGrams(n) {
+            return (Math.round((n || 0) * 10) / 10).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        }
+        // Populate the weight banner for the currently selected status card.
+        function updateWeightBanner() {
+            const W = window._weightStats;
+            const banner = document.getElementById('weightBanner');
+            if (!W || !banner) return;
+            const f = (document.getElementById('statusFilter') || {}).value || 'All';
+            const map = { 'All': ['total', 'All Active'], 'Pending': ['pending', 'Pending'], 'In Progress': ['inProgress', 'In Progress'], 'Completed': ['completed', 'Completed'], 'Canceled': ['canceled', 'Canceled'] };
+            if (!map[f]) { banner.classList.add('hidden'); return; }
+            const [k, label] = map[f];
+            const s = W[k];
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            set('weightBannerStatus', label);
+            set('wbTotalAllGross', formatGrams(s.gA) + ' g');
+            set('wbTotalAllPure', formatGrams(s.pA) + ' g pure');
+            set('wbTotalMonthGross', formatGrams(s.gM) + ' g');
+            set('wbTotalMonthPure', formatGrams(s.pM) + ' g pure');
+            set('wbAvgAllGross', formatGrams(s.cA ? s.gA / s.cA : 0) + ' g');
+            set('wbAvgAllPure', formatGrams(s.cA ? s.pA / s.cA : 0) + ' g pure');
+            set('wbAvgMonthGross', formatGrams(s.cM ? s.gM / s.cM : 0) + ' g');
+            set('wbAvgMonthPure', formatGrams(s.cM ? s.pM / s.cM : 0) + ' g pure');
+            banner.classList.remove('hidden');
+        }
+
         function updateStatusCounters() {
+            const _cOrders = counterOrders(); // recent window + older orders, so totals cover ALL orders
             let metrics = {
                 total: {c:0, gold:0, silver:0, diamond:0}, pending: {c:0, gold:0, silver:0, diamond:0},
                 inProgress: {c:0, gold:0, silver:0, diamond:0}, completed: {c:0, gold:0, silver:0, diamond:0},
                 canceled: {c:0, gold:0, silver:0, diamond:0}, archived: 0
             };
 
-            appData.orders.forEach(o => {
+            // Start-date range gate — when set, cards count only orders started in range
+            const _dfFrom = (document.getElementById('filterStartFrom') || {}).value || '';
+            const _dfTo   = (document.getElementById('filterStartTo')   || {}).value || '';
+            const _startOf = o => {
+                const sd = o.startDate;
+                if (!sd || sd === 'Not Started') return '';
+                return String(sd).slice(0, 10);
+            };
+            const _inRange = o => {
+                if (!_dfFrom && !_dfTo) return true;
+                const rd = _startOf(o);
+                if (!rd) return false;
+                if (_dfFrom && rd < _dfFrom) return false;
+                if (_dfTo && rd > _dfTo) return false;
+                return true;
+            };
+
+            _cOrders.forEach(o => {
                 // Apply Security Filter to Dashboard Counters too
                 if (currentUserRole === 'Guest') return;
                 if (currentUserRole === 'Customer' && o.customerEmail !== loggedInEmail && o.loggedByEmail !== loggedInEmail) return;
-                if (o.archived) { metrics.archived++; return; }
+                if (o.archived) { if (_inRange(o)) metrics.archived++; return; }
+                if (!_inRange(o)) return;
 
                 let mats = getMaterialsFromOrder(o);
                 let hasGold = mats.some(m => m.metalType.toLowerCase().includes('gold') || m.metalType.toLowerCase().includes('platinum'));
@@ -4109,19 +4308,19 @@
             });
 
             const safeSet = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
-            safeSet('countTotal', metrics.total.c); safeSet('totalGold', metrics.total.gold); safeSet('totalSilver', metrics.total.silver); safeSet('totalDiamond', metrics.total.diamond);
-            safeSet('countPending', metrics.pending.c); safeSet('pendingGold', metrics.pending.gold); safeSet('pendingSilver', metrics.pending.silver); safeSet('pendingDiamond', metrics.pending.diamond);
-            safeSet('countInProgress', metrics.inProgress.c); safeSet('inProgressGold', metrics.inProgress.gold); safeSet('inProgressSilver', metrics.inProgress.silver); safeSet('inProgressDiamond', metrics.inProgress.diamond);
-            safeSet('countCompleted', metrics.completed.c); safeSet('completedGold', metrics.completed.gold); safeSet('completedSilver', metrics.completed.silver); safeSet('completedDiamond', metrics.completed.diamond);
-            safeSet('countCanceled', metrics.canceled.c); safeSet('canceledGold', metrics.canceled.gold); safeSet('canceledSilver', metrics.canceled.silver); safeSet('canceledDiamond', metrics.canceled.diamond);
-            safeSet('countArchived', metrics.archived);
+            animateCount('countTotal', metrics.total.c); safeSet('totalGold', metrics.total.gold); safeSet('totalSilver', metrics.total.silver); safeSet('totalDiamond', metrics.total.diamond);
+            animateCount('countPending', metrics.pending.c); safeSet('pendingGold', metrics.pending.gold); safeSet('pendingSilver', metrics.pending.silver); safeSet('pendingDiamond', metrics.pending.diamond);
+            animateCount('countInProgress', metrics.inProgress.c); safeSet('inProgressGold', metrics.inProgress.gold); safeSet('inProgressSilver', metrics.inProgress.silver); safeSet('inProgressDiamond', metrics.inProgress.diamond);
+            animateCount('countCompleted', metrics.completed.c); safeSet('completedGold', metrics.completed.gold); safeSet('completedSilver', metrics.completed.silver); safeSet('completedDiamond', metrics.completed.diamond);
+            animateCount('countCanceled', metrics.canceled.c); safeSet('canceledGold', metrics.canceled.gold); safeSet('canceledSilver', metrics.canceled.silver); safeSet('canceledDiamond', metrics.canceled.diamond);
+            animateCount('countArchived', metrics.archived);
 
             // This-month subtitle badges on stat cards
             const _thisMonth = new Date().toISOString().slice(0, 7);
             const _prevMonth = (() => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth()-1); return d.toISOString().slice(0,7); })();
             const _mThis = { total:0, pending:0, inProgress:0, completed:0, canceled:0 };
             const _mPrev = { total:0, pending:0, inProgress:0, completed:0, canceled:0 };
-            appData.orders.forEach(o => {
+            _cOrders.forEach(o => {
                 if (currentUserRole === 'Guest') return;
                 if (currentUserRole === 'Customer' && o.customerEmail !== loggedInEmail && o.loggedByEmail !== loggedInEmail) return;
                 if (o.archived) return;
@@ -4149,6 +4348,60 @@
             _setSubtitle('subtitleInProgress', _mThis.inProgress, _mPrev.inProgress);
             _setSubtitle('subtitleCompleted', _mThis.completed, _mPrev.completed);
             _setSubtitle('subtitleCanceled', _mThis.canceled, _mPrev.canceled);
+
+            // Sparklines — last 6 months of orders (by registration date) per status bucket
+            const _spMonths = [];
+            { const d = new Date(); d.setDate(1); for (let i = 5; i >= 0; i--) { const m = new Date(d); m.setMonth(d.getMonth() - i); _spMonths.push(m.toISOString().slice(0, 7)); } }
+            const _sp = { total: {}, pending: {}, inProgress: {}, completed: {}, canceled: {} };
+            Object.keys(_sp).forEach(k => _spMonths.forEach(m => { _sp[k][m] = 0; }));
+            _cOrders.forEach(o => {
+                if (currentUserRole === 'Guest') return;
+                if (currentUserRole === 'Customer' && o.customerEmail !== loggedInEmail && o.loggedByEmail !== loggedInEmail) return;
+                if (o.archived) return;
+                const m = (o.date || '').slice(0, 7);
+                if (_sp.total[m] === undefined) return;
+                if (o.status !== 'Canceled') _sp.total[m]++;
+                if (o.status === 'Pending') _sp.pending[m]++;
+                else if (o.status === 'In Progress') _sp.inProgress[m]++;
+                else if (o.status === 'Completed') _sp.completed[m]++;
+                else if (o.status === 'Canceled') _sp.canceled[m]++;
+            });
+            const _sparkMap = { sparkTotal: 'total', sparkPending: 'pending', sparkInProgress: 'inProgress', sparkCompleted: 'completed', sparkCanceled: 'canceled' };
+            Object.entries(_sparkMap).forEach(([id, key]) => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = buildSparkline(_spMonths.map(m => _sp[key][m]));
+            });
+
+            // Weight totals + averages per status (all-time + current month)
+            const _now = new Date();
+            const _ym = _now.getFullYear() + '-' + String(_now.getMonth() + 1).padStart(2, '0');
+            const _mk = () => ({ gA: 0, pA: 0, cA: 0, gM: 0, pM: 0, cM: 0 });
+            const W = { total: _mk(), pending: _mk(), inProgress: _mk(), completed: _mk(), canceled: _mk() };
+            _cOrders.forEach(o => {
+                if (currentUserRole === 'Guest') return;
+                if (currentUserRole === 'Customer' && o.customerEmail !== loggedInEmail && o.loggedByEmail !== loggedInEmail) return;
+                if (o.archived) return;
+                if (!_inRange(o)) return;
+                const { g, p } = orderWeights(o);
+                const isM = _startOf(o).slice(0, 7) === _ym;
+                const buckets = [];
+                if (o.status !== 'Canceled') buckets.push('total');
+                if (o.status === 'Pending') buckets.push('pending');
+                else if (o.status === 'In Progress') buckets.push('inProgress');
+                else if (o.status === 'Completed') buckets.push('completed');
+                else if (o.status === 'Canceled') buckets.push('canceled');
+                buckets.forEach(k => { W[k].gA += g; W[k].pA += p; W[k].cA++; if (isM) { W[k].gM += g; W[k].pM += p; W[k].cM++; } });
+            });
+            const _cap = { total: 'Total', pending: 'Pending', inProgress: 'InProgress', completed: 'Completed', canceled: 'Canceled' };
+            Object.keys(_cap).forEach(k => {
+                const s = W[k], suf = _cap[k];
+                const ge = document.getElementById('wGross' + suf);
+                if (ge) ge.textContent = `Σ ${formatGrams(s.gA)}g · ⌀ ${formatGrams(s.cA ? s.gA / s.cA : 0)}g`;
+                const pe = document.getElementById('wPure' + suf);
+                if (pe) pe.textContent = `pure ${formatGrams(s.pA)}g · ⌀ ${formatGrams(s.cA ? s.pA / s.cA : 0)}g`;
+            });
+            window._weightStats = W;
+            updateWeightBanner();
         }
 
         function filterByStatus(status) {
@@ -4491,6 +4744,18 @@
                 selectAllCb.indeterminate = !allChecked && someChecked;
             }
 
+            // One-shot staggered fade-in on the first dashboard render of the session
+            // (rAF defers until after rows are populated below; removed after it plays
+            // so search/filter re-renders don't re-animate).
+            if (!window._dashAnimated) {
+                window._dashAnimated = true;
+                const _staggerTargets = currentViewMode === 'grid' ? [gridContainer] : [listTbody, mBody];
+                requestAnimationFrame(() => {
+                    _staggerTargets.forEach(c => { if (c) c.classList.add('stagger-in'); });
+                    setTimeout(() => { _staggerTargets.forEach(c => { if (c) c.classList.remove('stagger-in'); }); }, 900);
+                });
+            }
+
             pageOrders.forEach((order, rowIdx) => {
                 let statusColor = "bg-slate-100 text-slate-600 ring-1 ring-slate-200";
                 let statusDot = "bg-slate-400";
@@ -4542,7 +4807,7 @@
                 const customerNoteBanner = _hasNote ? `
                     <div class="rounded-lg border border-red-200 border-l-4 border-l-red-500 bg-red-50 p-2.5 text-[11px] shadow-sm">
                         <div class="flex items-center gap-1.5 font-bold uppercase tracking-wide text-red-700">
-                            <span class="w-1.5 h-1.5 bg-red-600 rounded-full animate-pulse shrink-0"></span>🔔 Customer Note
+                            <span class="w-1.5 h-1.5 bg-red-600 rounded-full animate-pulse shrink-0"></span><svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg> Customer Note
                         </div>
                         <p class="whitespace-pre-wrap text-red-900 font-medium mt-1">${safeCustomerNotes}</p>
                         ${_deleteNoteBtn}
@@ -7635,8 +7900,27 @@
             setupOrdersListener();
         }
 
+        // Older orders (registered before the 6-month list window). Loaded ONLY so the
+        // dashboard stat cards (counts, metal pills, weights, archived, date-range filter)
+        // reflect ALL orders — the order list itself stays recent-only for speed.
+        // Without this, totals silently dropped as orders aged out of the rolling window.
+        let _olderOrders = [];
+        let _unsubscribeOlderOrders = null;
+        function stopOlderOrdersListener() {
+            if (typeof _unsubscribeOlderOrders === 'function') _unsubscribeOlderOrders();
+            _unsubscribeOlderOrders = null;
+            _olderOrders = [];
+        }
+        // Orders the stat cards count: recent window + older orders (deduped by id).
+        function counterOrders() {
+            if (_loadAllOrders || !_olderOrders.length) return appData.orders || [];
+            const seen = new Set((appData.orders || []).map(o => String(o.id)));
+            return (appData.orders || []).concat(_olderOrders.filter(o => !seen.has(String(o.id))));
+        }
+
         function setupOrdersListener() {
             let ordersQuery;
+            stopOlderOrdersListener();
             if (currentUserRole === 'Customer') {
                 ordersQuery = db.collection('orders').where('customerEmail', '==', loggedInEmail);
             } else if (_loadAllOrders) {
@@ -7646,6 +7930,13 @@
                 sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
                 const cutoff = sixMonthsAgo.toISOString().split('T')[0];
                 ordersQuery = db.collection('orders').where('date', '>=', cutoff);
+                if (currentUserRole === 'Admin' || currentUserRole === 'Manager') {
+                    _unsubscribeOlderOrders = db.collection('orders').where('date', '<', cutoff).onSnapshot(snap => {
+                        _olderOrders = [];
+                        snap.forEach(doc => _olderOrders.push({ id: doc.id, ...doc.data() }));
+                        updateStatusCounters();
+                    }, error => { console.error('Older orders (stat totals) sync error:', error); });
+                }
             }
 
             unsubscribeOrders = ordersQuery.onSnapshot(snapshot => {

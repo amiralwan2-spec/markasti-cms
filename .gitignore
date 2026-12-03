@@ -85,3 +85,6 @@ diff.txt
 test-results/
 playwright-report/
 .agents/
+
+graph-src/
+graphify-out/
